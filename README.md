@@ -1,6 +1,6 @@
 # Pioneers of Pagonia on macOS
 
-Current release: **v1.2.0**
+Current release: **v1.3.0**
 
 This project installs the Windows Steam version of **Pioneers of Pagonia** as a
 standalone macOS Wineskin application using Apple Game Porting Toolkit 4.0 beta
@@ -31,6 +31,18 @@ strongly implicates the macOS D3D12-to-D3DMetal/Metal compatibility path. The
 exact failing shader or render stage has not yet been identified. See
 [`analysis/v1.1.0-validation-and-known-issues-2026-10-18.md`](analysis/v1.1.0-validation-and-known-issues-2026-10-18.md),
 which covers the original configuration only.
+
+## What's new in v1.3.0
+
+- Updated the pinned GPTK 4.0 beta 3 hash manifest and `dxgi.dll`/`d3d12.dll`
+  pins to match Apple's re-released GPTK 4.0 beta 3 build 2 (D3DMetal
+  `BuildVersion 2`, verified against Apple's signed DMG).
+- Added opt-in `PAGONIA_BUILD_ID` override support so newer Steam game builds
+  can be installed and launched with hash-difference warnings instead of hard
+  rejection, while keeping strict SHA-256 enforcement active for the pinned
+  build (`25784167`) and validating numeric build IDs.
+- Documented the two-DMG Apple GPTK 4.0 beta 3 layout and updated minimap
+  observations on macOS 27.2.
 
 ## What's new in v1.2.0
 
@@ -272,6 +284,7 @@ Steam authentication, Steam Guard, account-license, or network-depot test.
 Focused regression tests can be run with:
 
 ```bash
+python3 tests/test-v1-build-id.py
 python3 tests/test-v1-steam-setup.py
 python3 tests/test-v1-delete.py
 python3 tests/test-v1-resume.py
