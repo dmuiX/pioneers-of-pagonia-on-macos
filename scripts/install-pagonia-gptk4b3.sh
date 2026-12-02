@@ -39,7 +39,8 @@ EXPECTED_WRAPPER_ARCHIVE='dc97a4ff0f75b74a62b8571d4fe56387648f3755169e1dd8186b8f
 EXPECTED_GPTK_HASH_MANIFEST='c1e905a8d20e25913511a9daf1c766294993e1ecd231c2f12e69a4c8cfee109f'
 EXPECTED_GPTK_LINK_MANIFEST='26fbf032714eccd6254d3a1745cb39c12b886e58a6cec747ed4e15744a4bc952'
 EXPECTED_STEAM_SETUP='7d3654531c32d941b8cae81c4137fc542172bfa9635f169cb392f245a0a12bcb'
-EXPECTED_BUILD_ID=${PAGONIA_BUILD_ID:-25784167}
+PINNED_BUILD_ID='25784167'
+EXPECTED_BUILD_ID=${PAGONIA_BUILD_ID:-$PINNED_BUILD_ID}
 EXPECTED_GAME_EXE='a4c8aa367a7164e3621ff86819bd5135616da0b1a4afea6b14f0eeb5e9901f46'
 EXPECTED_WINESKIN_LAUNCHER='217d7f3cf154d7117103934c9ec9b952b7209412132f2ad61565fb24d6e56697'
 EXPECTED_WINE64='08bbcc27b5a76e4473e8003007e140f74b529d67a164256d86d5163d88518300'
@@ -105,6 +106,11 @@ if [[ $VERIFY_EXISTING -eq 1 ]] \
   exit 2
 fi
 
+if [[ ! "$EXPECTED_BUILD_ID" =~ ^[0-9]+$ ]]; then
+  echo "ERROR: PAGONIA_BUILD_ID must be a numeric Steam build ID, got: $EXPECTED_BUILD_ID" >&2
+  exit 2
+fi
+
 [[ -z "$GPTK_LIB" ]] || GPTK_LIB=${GPTK_LIB%/}
 DESTINATION=${DESTINATION%/}
 WORK_ROOT=''
@@ -145,11 +151,12 @@ require_hash() {
   fi
 }
 
-# Local change: with PAGONIA_BUILD_ID set, game-file hashes of an unverified
-# build are reported instead of enforced.
+# With PAGONIA_BUILD_ID overridden to an unverified build, game-file hashes are
+# reported instead of enforced. The pinned build remains strictly enforced even
+# when PAGONIA_BUILD_ID is explicitly set to its exact value.
 require_game_hash() {
   local path=$1 expected=$2 actual
-  if [[ -z "${PAGONIA_BUILD_ID:-}" ]]; then
+  if [[ "$EXPECTED_BUILD_ID" == "$PINNED_BUILD_ID" ]]; then
     require_hash "$path" "$expected"
     return
   fi
